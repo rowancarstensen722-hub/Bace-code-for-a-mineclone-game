@@ -1,0 +1,65 @@
+import pygame
+import sys
+
+# Initialize Pygame
+pygame.init()
+WIDTH, HEIGHT = 800, 600
+screen = pygame.display.set_mode((WIDTH, HEIGHT))
+pygame.display.set_caption("Mini Craft Game")
+clock = pygame.time.Clock()
+
+# Player setup
+player_pos = pygame.Rect(400, 300, 40, 40)
+player_color = (0, 200, 0)
+speed = 5
+
+# Inventory system
+inventory = {"wood": 0, "stone": 0}
+
+def draw_inventory():
+    font = pygame.font.SysFont(None, 24)
+    y = 10
+    for item, count in inventory.items():
+        text = font.render(f"{item}: {count}", True, (255, 255, 255))
+        screen.blit(text, (10, y))
+        y += 30
+
+def craft_pickaxe():
+    if inventory["wood"] >= 2 and inventory["stone"] >= 3:
+        print("Crafted a pickaxe!")
+        inventory["wood"] -= 2
+        inventory["stone"] -= 3
+    else:
+        print("Not enough resources to craft a pickaxe.")
+
+# Game loop
+while True:
+    screen.fill((30, 30, 30))
+
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+        elif event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_c:
+                craft_pickaxe()
+            elif event.key == pygame.K_w:
+                inventory["wood"] += 1
+            elif event.key == pygame.K_s:
+                inventory["stone"] += 1
+
+    keys = pygame.key.get_pressed()
+    if keys[pygame.K_LEFT]:
+        player_pos.x -= speed
+    if keys[pygame.K_RIGHT]:
+        player_pos.x += speed
+    if keys[pygame.K_UP]:
+        player_pos.y -= speed
+    if keys[pygame.K_DOWN]:
+        player_pos.y += speed
+
+    pygame.draw.rect(screen, player_color, player_pos)
+    draw_inventory()
+    pygame.display.flip()
+    clock.tick(60)
+    
